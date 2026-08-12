@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Heal Yourself - Sound Visualizer & Genre Themes</title>
+  <meta name="description" content="An interactive audio visualizer that matches the website theme and particle animations to the music's genre and beats. Developed by Gururaj Surampalli.">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="theme-ambient">
+  <div class="bg-gradient-mesh"></div>
+  
+  <!-- Ambient background glows responsive to beats -->
+  <div class="ambient-glows">
+    <div class="glow-circle glow-1"></div>
+    <div class="glow-circle glow-2"></div>
+    <div class="glow-circle glow-3"></div>
+  </div>
+
+  <!-- User Interaction Modal (Required to start Web Audio API) -->
+  <div id="interaction-modal" class="interaction-modal">
+    <div class="interaction-box">
+      <div class="interaction-icon">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+      </div>
+      <h2>Heal Yourself</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 0.5rem;">
+        Experience your favorite sounds transformed into dynamic light, motion, and color themes.
+      </p>
+      <button id="btn-start" class="btn-start">Enter Experience</button>
+      <div style="font-size: 0.75rem; color: rgba(255,255,255,0.4);">
+        Developed by Gururaj Surampalli
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header>
+    <div class="logo-container">
+      <h1>Heal Yourself</h1>
+      <div class="caption">Harmonize your mind, body, and soul. Experience your sound transformed into light, color, and motion.</div>
+    </div>
+    <div class="developer-tag">
+      Created by <span>Gururaj Surampalli</span>
+    </div>
+  </header>
+
+  <!-- Main Canvas Visualizer -->
+  <main>
+    <canvas id="visualizer-canvas"></canvas>
+    
+    <!-- Central Node responsive to beat scale and rotation -->
+    <div class="center-node-container">
+      <div class="pulsing-orb" id="center-orb">
+        <div class="orb-inner">
+          <i class="fa-solid fa-compact-disc" id="center-disc-icon"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating decorative beat shapes -->
+    <div class="floating-particle" style="top: 25%; left: 30%;"></div>
+    <div class="floating-particle" style="top: 35%; left: 70%;"></div>
+    <div class="floating-particle" style="top: 70%; left: 25%;"></div>
+    <div class="floating-particle" style="top: 65%; left: 75%;"></div>
+    <div class="floating-particle" style="top: 15%; left: 55%;"></div>
+    <div class="floating-particle" style="top: 80%; left: 45%;"></div>
+  </main>
+
+  <!-- Panels container (flex on mobile, absolute children on desktop) -->
+  <div class="panels-container">
+    
+    <!-- Left Glass Panel: Audio Sources & Settings -->
+    <div class="glass-panel control-panel">
+      <div class="section-title">
+        <span>Sound Settings</span>
+        <i class="fa-solid fa-sliders"></i>
+      </div>
+
+      <!-- Control Group: Sound Source selection -->
+      <div class="control-group">
+        <label class="slider-header" style="margin-bottom: 0.5rem;">AUDIO SOURCE</label>
+        <div class="source-grid">
+          <button class="btn-source active" data-source="synth">
+            <i class="fa-solid fa-spa"></i>
+            <span>Healing Synth</span>
+          </button>
+          <button class="btn-source" data-source="file">
+            <i class="fa-solid fa-file-audio"></i>
+            <span>Music File</span>
+          </button>
+          <button class="btn-source" data-source="mic">
+            <i class="fa-solid fa-microphone"></i>
+            <span>Microphone</span>
+          </button>
+          <button class="btn-source" data-source="system">
+            <i class="fa-solid fa-desktop"></i>
+            <span>System Audio</span>
+          </button>
+        </div>
+
+        <!-- Sub Config: File Upload -->
+        <div id="config-file" class="sub-config">
+          <div class="upload-zone" id="upload-zone">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <p><strong>Drag & Drop</strong> song here or click to browse</p>
+            <p style="font-size: 0.7rem; margin-top: 0.25rem;">Supports MP3, WAV, M4A, etc.</p>
+            <input type="file" id="file-input" accept="audio/*">
+          </div>
+        </div>
+
+        <!-- Sub Config: Synthesizer Settings -->
+        <div id="config-synth" class="sub-config active">
+          <div class="synth-row">
+            <span>Healing Pad (432Hz)</span>
+            <div class="switch-container">
+              <label class="switch">
+                <input type="checkbox" id="synth-pad-toggle" checked>
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+          </div>
+          <div class="synth-row">
+            <span>Rain Soundscape</span>
+            <div class="switch-container">
+              <label class="switch">
+                <input type="checkbox" id="synth-rain-toggle">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+          </div>
+          <div class="synth-row">
+            <span>Ocean Waves</span>
+            <div class="switch-container">
+              <label class="switch">
+                <input type="checkbox" id="synth-ocean-toggle">
+                <span class="slider-toggle"></span>
+              </label>
+            </div>
+          </div>
+          <div class="slider-container" style="margin-top: 0.75rem;">
+            <div class="slider-header">
+              <span>Synth Volume</span>
+              <span id="val-synth-vol">60%</span>
+            </div>
+            <input type="range" id="slider-synth-vol" min="0" max="100" value="60">
+          </div>
+        </div>
+
+        <!-- Sub Config: Microphone Settings -->
+        <div id="config-mic" class="sub-config">
+          <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4;">
+            <i class="fa-solid fa-circle-info" style="color: var(--accent-color); margin-right: 4px;"></i>
+            Clap, speak, or play external music to drive the visualizer through your microphone.
+          </p>
+        </div>
+
+        <!-- Sub Config: System Audio Settings -->
+        <div id="config-system" class="sub-config">
+          <p style="font-size: 0.8rem; color: var(--text-secondary); line-height: 1.4; margin-bottom: 0.5rem;">
+            <i class="fa-solid fa-circle-info" style="color: var(--accent-color); margin-right: 4px;"></i>
+            Click <strong>Start Capture</strong> and share your YouTube/Spotify browser tab, window, or system screen. Make sure to check the <strong>"Share audio"</strong> option!
+          </p>
+          <button class="btn-start" id="btn-system-capture" style="padding: 0.5rem 1rem; font-size: 0.8rem; width: 100%;">
+            Start System Capture
+          </button>
+        </div>
+      </div>
+
+      <!-- Control Group: Visualizer Selection -->
+      <div class="control-group">
+        <label class="slider-header" style="margin-bottom: 0.5rem;">VISUALIZER STYLE</label>
+        <div class="visualizer-modes">
+          <button class="btn-mode active" data-mode="vortex">Vortex</button>
+          <button class="btn-mode" data-mode="chaos">Chaos</button>
+          <button class="btn-mode" data-mode="flow">Flow</button>
+          <button class="btn-mode" data-mode="burst">Burst</button>
+        </div>
+      </div>
+
+      <!-- Control Group: Theme Overrides -->
+      <div class="control-group">
+        <label class="slider-header" style="margin-bottom: 0.5rem;">THEME & MOOD</label>
+        <select id="theme-select">
+          <option value="auto">🌿 Dynamic (Auto-Detect)</option>
+          <option value="ambient">✨ Ambient & Meditation</option>
+          <option value="lofi">☕ Lofi Chill</option>
+          <option value="electronic">⚡ Synthwave Electronic</option>
+          <option value="rock">🔥 Energetic Rock</option>
+          <option value="cosmic">🌌 Cosmic Nebula</option>
+          <option value="ocean">🌊 Deep Ocean</option>
+          <option value="forest">🌳 Mystical Forest</option>
+          <option value="cyberpunk">👾 Cyberpunk Neon</option>
+        </select>
+      </div>
+
+      <!-- Control Group: Beat Detection Sensitivity -->
+      <div class="control-group">
+        <div class="slider-container">
+          <div class="slider-header">
+            <span>BEAT SENSITIVITY</span>
+            <span id="val-sensitivity">Medium</span>
+          </div>
+          <input type="range" id="slider-sensitivity" min="10" max="30" value="18" step="1">
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Glass Panel: Now Playing Track Info & Player Controls -->
+    <div class="glass-panel track-panel" id="track-panel">
+      <div class="section-title">
+        <span>Now Playing</span>
+        <i class="fa-solid fa-music"></i>
+      </div>
+
+      <div class="track-header">
+        <div class="track-art">
+          <div class="track-art-vinyl" id="track-vinyl">
+            <div class="track-art-center"></div>
+          </div>
+        </div>
+        <div class="track-details">
+          <div class="track-title" id="display-track-name">Healing Vibrations</div>
+          <div class="track-artist" id="display-artist-name">Synthesizer Pad (432Hz)</div>
+          <div class="genre-badge" id="display-genre">Ambient</div>
+        </div>
+      </div>
+
+      <div class="player-controls">
+        <div class="progress-bar-container">
+          <span id="time-current">0:00</span>
+          <div class="progress-bar-bg" id="progress-bg">
+            <div class="progress-bar-fill" id="progress-fill"></div>
+          </div>
+          <span id="time-total">0:00</span>
+        </div>
+
+        <div class="player-buttons">
+          <button class="btn-player" id="btn-player-mute" title="Mute/Unmute">
+            <i class="fa-solid fa-volume-high" id="mute-icon"></i>
+          </button>
+          <button class="btn-player btn-play-pause" id="btn-player-play" title="Play/Pause">
+            <i class="fa-solid fa-play" id="play-icon"></i>
+          </button>
+          <button class="btn-player" id="btn-player-loop" title="Toggle Loop" style="color: var(--accent-color);">
+            <i class="fa-solid fa-repeat"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer Info -->
+  <footer>
+    Heal Yourself &copy; 2026. Designed with visual harmony to rejuvenate the mind. Developed by Gururaj Surampalli.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
